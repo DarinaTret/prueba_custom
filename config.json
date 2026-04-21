@@ -1,0 +1,111 @@
+{
+  "workflowApiVersion": "1.1",
+  "metaData": {
+    "icon": "https://YOUR_HOSTED_DOMAIN/icon.png",
+    "category": "message"
+  },
+  "type": "REST",
+  "lang": {
+    "en-US": {
+      "name": "Caleida – Envío de Lead",
+      "description": "Envía el lead al API de Caleida según el tipo de comunicación (campaña 1 o campaña 2)."
+    }
+  },
+  "arguments": {
+    "execute": {
+      "inArguments": [
+        { "lead__idinteres":                        "{{Contact.Attribute.DE_Envio_Caleida.lead__idinteres}}" },
+        { "lead__tipointeres":                      "{{Contact.Attribute.DE_Envio_Caleida.lead__tipointeres}}" },
+        { "lead__tipocomunicacion":                 "{{Contact.Attribute.DE_Envio_Caleida.lead__tipocomunicacion}}" },
+        { "lead__canalcaptacion__id":               "{{Contact.Attribute.DE_Envio_Caleida.lead__canalcaptacion__id}}" },
+        { "lead__canalcaptacion__descripcion":      "{{Contact.Attribute.DE_Envio_Caleida.lead__canalcaptacion__descripcion}}" },
+        { "cliente__idcliente":                     "{{Contact.Attribute.DE_Envio_Caleida.cliente__idcliente}}" },
+        { "cliente__idclienteversion":              "{{Contact.Attribute.DE_Envio_Caleida.cliente__idclienteversion}}" },
+        { "cliente__nombre":                        "{{Contact.Attribute.DE_Envio_Caleida.cliente__nombre}}" },
+        { "cliente__apellido":                      "{{Contact.Attribute.DE_Envio_Caleida.cliente__apellido}}" },
+        { "cliente__email":                         "{{Contact.Attribute.DE_Envio_Caleida.cliente__email}}" },
+        { "cliente__idioma__id":                    "{{Contact.Attribute.DE_Envio_Caleida.cliente__idioma__id}}" },
+        { "cliente__idioma__descripcion":           "{{Contact.Attribute.DE_Envio_Caleida.cliente__idioma__descripcion}}" },
+        { "cliente__tipodocumento__id":             "{{Contact.Attribute.DE_Envio_Caleida.cliente__tipodocumento__id}}" },
+        { "cliente__tipodocumento__descripcion":    "{{Contact.Attribute.DE_Envio_Caleida.cliente__tipodocumento__descripcion}}" },
+        { "cliente__documento":                     "{{Contact.Attribute.DE_Envio_Caleida.cliente__documento}}" },
+        { "cliente__tipocliente__id":               "{{Contact.Attribute.DE_Envio_Caleida.cliente__tipocliente__id}}" },
+        { "cliente__tipocliente__descripcion":      "{{Contact.Attribute.DE_Envio_Caleida.cliente__tipocliente__descripcion}}" },
+        { "cliente__tipocliente__abreviatura":      "{{Contact.Attribute.DE_Envio_Caleida.cliente__tipocliente__abreviatura}}" },
+        { "cliente__movil":                         "{{Contact.Attribute.DE_Envio_Caleida.cliente__movil}}" },
+        { "inmueble__id":                           "{{Contact.Attribute.DE_Envio_Caleida.inmueble__id}}" },
+        { "inmueble__emd":                          "{{Contact.Attribute.DE_Envio_Caleida.inmueble__emd}}" },
+        { "inmueble__tipovivienda__id":             "{{Contact.Attribute.DE_Envio_Caleida.inmueble__tipovivienda__id}}" },
+        { "inmueble__tipovivienda__descripcion":    "{{Contact.Attribute.DE_Envio_Caleida.inmueble__tipovivienda__descripcion}}" },
+        { "inmueble__categoriatipovivienda__id":    "{{Contact.Attribute.DE_Envio_Caleida.inmueble__categoriatipovivienda__id}}" },
+        { "inmueble__categoriatipovivienda__descripcion": "{{Contact.Attribute.DE_Envio_Caleida.inmueble__categoriatipovivienda__descripcion}}" },
+        { "inmueble__precio":                       "{{Contact.Attribute.DE_Envio_Caleida.inmueble__precio}}" },
+        { "inmueble__reformar":                     "{{Contact.Attribute.DE_Envio_Caleida.inmueble__reformar}}" },
+        { "inmueble__direccion":                    "{{Contact.Attribute.DE_Envio_Caleida.inmueble__direccion}}" },
+        { "inmueble__poblacion":                    "{{Contact.Attribute.DE_Envio_Caleida.inmueble__poblacion}}" },
+        { "inmueble__superficieconstruida":         "{{Contact.Attribute.DE_Envio_Caleida.inmueble__superficieconstruida}}" },
+        { "inmueble__totalbanos":                   "{{Contact.Attribute.DE_Envio_Caleida.inmueble__totalbanos}}" },
+        { "inmueble__totaldormitorios":             "{{Contact.Attribute.DE_Envio_Caleida.inmueble__totaldormitorios}}" },
+        { "inmueble__garajeincluido":               "{{Contact.Attribute.DE_Envio_Caleida.inmueble__garajeincluido}}" },
+        { "inmueble__garajevinculado":              "{{Contact.Attribute.DE_Envio_Caleida.inmueble__garajevinculado}}" },
+        { "inmueble__trasteroincluido":             "{{Contact.Attribute.DE_Envio_Caleida.inmueble__trasteroincluido}}" },
+        { "inmueble__trasterovinculado":            "{{Contact.Attribute.DE_Envio_Caleida.inmueble__trasterovinculado}}" },
+        { "inmueble__origenproducto__id":           "{{Contact.Attribute.DE_Envio_Caleida.inmueble__origenproducto__id}}" },
+        { "inmueble__origenproducto__descripcion":  "{{Contact.Attribute.DE_Envio_Caleida.inmueble__origenproducto__descripcion}}" },
+        { "inmueble__url":                          "{{Contact.Attribute.DE_Envio_Caleida.inmueble__url}}" },
+        { "inmueble__ibi":                          "{{Contact.Attribute.DE_Envio_Caleida.inmueble__ibi}}" },
+        { "inmueble__oferta":                       "{{Contact.Attribute.DE_Envio_Caleida.inmueble__oferta}}" },
+        { "inmueble__superficieutil":               "{{Contact.Attribute.DE_Envio_Caleida.inmueble__superficieutil}}" },
+        { "inmueble__anoconstruccion":              "{{Contact.Attribute.DE_Envio_Caleida.inmueble__anoconstruccion}}" },
+        { "inmueble__esventaflash":                 "{{Contact.Attribute.DE_Envio_Caleida.inmueble__esventaflash}}" },
+        { "inmueble__refcatastral":                 "{{Contact.Attribute.DE_Envio_Caleida.inmueble__refcatastral}}" },
+        { "inmueble__situacioninmueble__id":        "{{Contact.Attribute.DE_Envio_Caleida.inmueble__situacioninmueble__id}}" },
+        { "inmueble__situacioninmueble__descripcion": "{{Contact.Attribute.DE_Envio_Caleida.inmueble__situacioninmueble__descripcion}}" },
+        { "inmueble__tipoventaalquiler":            "{{Contact.Attribute.DE_Envio_Caleida.inmueble__tipoventaalquiler}}" },
+        { "inmueble__gastoscomunidad":              "{{Contact.Attribute.DE_Envio_Caleida.inmueble__gastoscomunidad}}" },
+        { "inmueble__descripcionweb":               "{{Contact.Attribute.DE_Envio_Caleida.inmueble__descripcionweb}}" },
+        { "idrequest":                              "{{Contact.Attribute.DE_Envio_Caleida.idrequest}}" }
+      ],
+      "outArguments": [],
+      "url": "https://YOUR_HOSTED_DOMAIN/execute",
+      "verb": "POST",
+      "body": "",
+      "header": "",
+      "format": "json",
+      "useJwt": true,
+      "timeout": 10000
+    }
+  },
+  "configurationArguments": {
+    "save": {
+      "url": "https://YOUR_HOSTED_DOMAIN/save",
+      "verb": "POST",
+      "useJwt": true
+    },
+    "publish": {
+      "url": "https://YOUR_HOSTED_DOMAIN/publish",
+      "verb": "POST",
+      "useJwt": true
+    },
+    "validate": {
+      "url": "https://YOUR_HOSTED_DOMAIN/validate",
+      "verb": "POST",
+      "useJwt": true
+    },
+    "stop": {
+      "url": "https://YOUR_HOSTED_DOMAIN/stop",
+      "verb": "POST",
+      "useJwt": true
+    }
+  },
+  "wizardSteps": [
+    { "label": "Configuración", "key": "step1" }
+  ],
+  "userInterfaces": {
+    "configModal": {
+      "height": 400,
+      "fullscreen": false,
+      "url": "https://YOUR_HOSTED_DOMAIN/index.html"
+    }
+  }
+}

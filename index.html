@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Caleida – Envío de Lead</title>
+
+  <!-- Salesforce Marketing Cloud SDK -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/postmonger@1.4.0/postmonger.min.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap');
+
+    :root {
+      --bg:        #0a0a0f;
+      --surface:   #13131c;
+      --border:    #2a2a3d;
+      --accent:    #7b5cf5;
+      --accent2:   #c084fc;
+      --text:      #e8e6f0;
+      --muted:     #6b6880;
+      --success:   #34d399;
+      --warn:      #fb923c;
+      --error:     #f87171;
+      --radius:    10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Syne', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 32px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Ambient glow */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -120px; left: -80px;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(123,92,245,0.12) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper { position: relative; z-index: 1; }
+
+    /* ── Header ── */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .logo-mark {
+      width: 42px; height: 42px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 0 20px rgba(123,92,245,0.4);
+      flex-shrink: 0;
+    }
+
+    .header-text h1 {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      line-height: 1;
+      background: linear-gradient(90deg, var(--text), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-text p {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+      margin-top: 3px;
+    }
+
+    /* ── Section labels ── */
+    .section-label {
+      font-size: 10px;
+      font-family: 'DM Mono', monospace;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    /* ── Campaign selector ── */
+    .campaign-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .campaign-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+      position: relative;
+    }
+
+    .campaign-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .campaign-card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(123,92,245,0.2), inset 0 0 30px rgba(123,92,245,0.05);
+    }
+
+    .campaign-card .check {
+      position: absolute;
+      top: 10px; right: 10px;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: transparent;
+      transition: all 0.2s;
+    }
+
+    .campaign-card.selected .check {
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 8px rgba(123,92,245,0.6);
+    }
+
+    .campaign-card.selected .check::after {
+      content: '✓';
+      display: block;
+      color: #fff;
+      font-size: 9px;
+      text-align: center;
+      line-height: 16px;
+      font-weight: 700;
+    }
+
+    .campaign-card .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 9px;
+      font-family: 'DM Mono', monospace;
+      font-weight: 500;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-1 { background: rgba(123,92,245,0.15); color: var(--accent2); }
+    .badge-2 { background: rgba(52,211,153,0.12); color: var(--success); }
+
+    .campaign-card h3 {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .campaign-card p {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .campaign-card .api-id {
+      margin-top: 8px;
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      color: var(--border);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .campaign-card.selected .api-id {
+      color: var(--muted);
+    }
+
+    /* ── Info panel ── */
+    .info-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 24px;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .info-row:last-child { border-bottom: none; }
+
+    .info-row .label {
+      font-size: 10px;
+      font-family: 'DM Mono', monospace;
+      color: var(--muted);
+      width: 120px;
+      flex-shrink: 0;
+      padding-top: 1px;
+    }
+
+    .info-row .value {
+      font-size: 11px;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    /* ── Status bar ── */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-family: 'DM Mono', monospace;
+      margin-bottom: 20px;
+      transition: all 0.3s;
+    }
+
+    .status-bar.idle    { background: rgba(107,104,128,0.1); color: var(--muted); border: 1px solid rgba(107,104,128,0.2); }
+    .status-bar.ok      { background: rgba(52,211,153,0.08); color: var(--success); border: 1px solid rgba(52,211,153,0.2); }
+    .status-bar.err     { background: rgba(248,113,113,0.08); color: var(--error); border: 1px solid rgba(248,113,113,0.2); }
+    .status-bar.loading { background: rgba(123,92,245,0.08); color: var(--accent2); border: 1px solid rgba(123,92,245,0.2); }
+
+    .status-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: currentColor;
+    }
+
+    .status-bar.loading .status-dot {
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.4; transform: scale(0.7); }
+    }
+
+    /* ── DE fields summary ── */
+    .fields-summary {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .fields-summary-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .fields-summary-header span {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+    }
+
+    .field-count {
+      background: rgba(123,92,245,0.15);
+      color: var(--accent2);
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .fields-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0;
+    }
+
+    .field-tag {
+      padding: 5px 10px;
+      font-size: 9px;
+      font-family: 'DM Mono', monospace;
+      color: var(--muted);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .field-tag.grupo-lead   { color: #a78bfa; }
+    .field-tag.grupo-client { color: #67e8f9; }
+    .field-tag.grupo-inmueble { color: #86efac; }
+
+    /* ── Buttons ── */
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      padding: 9px 20px;
+      border-radius: 8px;
+      border: none;
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      letter-spacing: 0.2px;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover { color: var(--text); border-color: var(--muted); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #9333ea);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(123,92,245,0.3);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 6px 20px rgba(123,92,245,0.45);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo-mark">⚡</div>
+    <div class="header-text">
+      <h1>Caleida — Envío de Lead</h1>
+      <p>Custom Activity · Journey Builder · v1.0</p>
+    </div>
+  </div>
+
+  <!-- Status bar -->
+  <div class="status-bar idle" id="statusBar">
+    <div class="status-dot"></div>
+    <span id="statusMsg">Esperando configuración…</span>
+  </div>
+
+  <!-- Campaign selector -->
+  <div class="section-label">Selecciona la campaña destino</div>
+  <div class="campaign-grid">
+    <div class="campaign-card" id="card1" onclick="selectCampaign('1')">
+      <div class="check" id="check1"></div>
+      <div class="badge badge-1">TIPO 1</div>
+      <h3>Campaña Principal</h3>
+      <p>Leads con tipoComunicacion = 1</p>
+      <div class="api-id">e22088e9-d9b1-41c4-b0fd-ec999c86d61a</div>
+    </div>
+    <div class="campaign-card" id="card2" onclick="selectCampaign('2')">
+      <div class="check" id="check2"></div>
+      <div class="badge badge-2">TIPO 2+</div>
+      <h3>Campaña Secundaria</h3>
+      <p>Leads con tipoComunicacion ≠ 1</p>
+      <div class="api-id">97af03e7-39f7-4a6d-913a-3236cc74a972</div>
+    </div>
+  </div>
+
+  <!-- Selected campaign info -->
+  <div class="section-label">Detalle de campaña seleccionada</div>
+  <div class="info-panel" id="infoPanel">
+    <div class="info-row">
+      <span class="label">endpoint</span>
+      <span class="value" id="infoUrl">—</span>
+    </div>
+    <div class="info-row">
+      <span class="label">x-api-key</span>
+      <span class="value" id="infoKey">—</span>
+    </div>
+    <div class="info-row">
+      <span class="label">selección automática</span>
+      <span class="value">La actividad lee <code style="font-family:DM Mono,monospace;font-size:10px;color:#a78bfa">lead__tipocomunicacion</code> en tiempo de ejecución y elige la campaña correcta automáticamente.</span>
+    </div>
+  </div>
+
+  <!-- Fields summary -->
+  <div class="section-label">Campos enviados al API (51 campos)</div>
+  <div class="fields-summary">
+    <div class="fields-summary-header">
+      <span>Data Extension → Caleida API payload</span>
+      <span class="field-count">51 campos</span>
+    </div>
+    <div class="fields-list" id="fieldsList"></div>
+  </div>
+
+  <!-- Buttons -->
+  <div class="btn-row">
+    <button class="btn btn-ghost" id="btnCancel">Cancelar</button>
+    <button class="btn btn-primary" id="btnSave" disabled>Guardar actividad</button>
+  </div>
+
+</div>
+
+<script src="customActivity.js"></script>
+<script>
+  // Build fields list
+  const fields = [
+    { name: 'lead__idinteres',          group: 'grupo-lead' },
+    { name: 'lead__tipointeres',        group: 'grupo-lead' },
+    { name: 'lead__tipocomunicacion',   group: 'grupo-lead' },
+    { name: 'lead__canalcaptacion__id', group: 'grupo-lead' },
+    { name: 'lead__canalcaptacion__descripcion', group: 'grupo-lead' },
+    { name: 'idrequest',                group: 'grupo-lead' },
+    { name: 'cliente__idcliente',       group: 'grupo-client' },
+    { name: 'cliente__idclienteversion',group: 'grupo-client' },
+    { name: 'cliente__nombre',          group: 'grupo-client' },
+    { name: 'cliente__apellido',        group: 'grupo-client' },
+    { name: 'cliente__email',           group: 'grupo-client' },
+    { name: 'cliente__idioma__id',      group: 'grupo-client' },
+    { name: 'cliente__idioma__descripcion', group: 'grupo-client' },
+    { name: 'cliente__tipodocumento__id',    group: 'grupo-client' },
+    { name: 'cliente__tipodocumento__descripcion', group: 'grupo-client' },
+    { name: 'cliente__documento',       group: 'grupo-client' },
+    { name: 'cliente__tipocliente__id', group: 'grupo-client' },
+    { name: 'cliente__tipocliente__descripcion', group: 'grupo-client' },
+    { name: 'cliente__tipocliente__abreviatura', group: 'grupo-client' },
+    { name: 'cliente__movil',           group: 'grupo-client' },
+    { name: 'inmueble__id',             group: 'grupo-inmueble' },
+    { name: 'inmueble__emd',            group: 'grupo-inmueble' },
+    { name: 'inmueble__tipovivienda__id',        group: 'grupo-inmueble' },
+    { name: 'inmueble__tipovivienda__descripcion', group: 'grupo-inmueble' },
+    { name: 'inmueble__categoriatipovivienda__id', group: 'grupo-inmueble' },
+    { name: 'inmueble__categoriatipovivienda__descripcion', group: 'grupo-inmueble' },
+    { name: 'inmueble__precio',         group: 'grupo-inmueble' },
+    { name: 'inmueble__reformar',       group: 'grupo-inmueble' },
+    { name: 'inmueble__direccion',      group: 'grupo-inmueble' },
+    { name: 'inmueble__poblacion',      group: 'grupo-inmueble' },
+    { name: 'inmueble__superficieconstruida', group: 'grupo-inmueble' },
+    { name: 'inmueble__totalbanos',     group: 'grupo-inmueble' },
+    { name: 'inmueble__totaldormitorios', group: 'grupo-inmueble' },
+    { name: 'inmueble__garajeincluido', group: 'grupo-inmueble' },
+    { name: 'inmueble__garajevinculado',group: 'grupo-inmueble' },
+    { name: 'inmueble__trasteroincluido', group: 'grupo-inmueble' },
+    { name: 'inmueble__trasterovinculado', group: 'grupo-inmueble' },
+    { name: 'inmueble__origenproducto__id',  group: 'grupo-inmueble' },
+    { name: 'inmueble__origenproducto__descripcion', group: 'grupo-inmueble' },
+    { name: 'inmueble__url',            group: 'grupo-inmueble' },
+    { name: 'inmueble__ibi',            group: 'grupo-inmueble' },
+    { name: 'inmueble__oferta',         group: 'grupo-inmueble' },
+    { name: 'inmueble__superficieutil', group: 'grupo-inmueble' },
+    { name: 'inmueble__anoconstruccion',group: 'grupo-inmueble' },
+    { name: 'inmueble__esventaflash',   group: 'grupo-inmueble' },
+    { name: 'inmueble__refcatastral',   group: 'grupo-inmueble' },
+    { name: 'inmueble__situacioninmueble__id', group: 'grupo-inmueble' },
+    { name: 'inmueble__situacioninmueble__descripcion', group: 'grupo-inmueble' },
+    { name: 'inmueble__tipoventaalquiler', group: 'grupo-inmueble' },
+    { name: 'inmueble__gastoscomunidad',   group: 'grupo-inmueble' },
+    { name: 'inmueble__descripcionweb',    group: 'grupo-inmueble' },
+  ];
+
+  const list = document.getElementById('fieldsList');
+  fields.forEach(f => {
+    const el = document.createElement('div');
+    el.className = 'field-tag ' + f.group;
+    el.title = f.name;
+    el.textContent = f.name;
+    list.appendChild(el);
+  });
+
+  const CAMPAIGNS = {
+    '1': {
+      url: 'https://core.api.caleida.io/campaigns/v1/e22088e9-d9b1-41c4-b0fd-ec999c86d61a/users/add_next/',
+      key: '4296da01202d47c6854224af73b24e01'
+    },
+    '2': {
+      url: 'https://core.api.caleida.io/campaigns/v1/97af03e7-39f7-4a6d-913a-3236cc74a972/users/add_next/',
+      key: 'ead5e2bdb92749659d07437d84e1e967'
+    }
+  };
+
+  let selectedCampaign = null;
+
+  function selectCampaign(tipo) {
+    selectedCampaign = tipo;
+
+    document.querySelectorAll('.campaign-card').forEach(c => c.classList.remove('selected'));
+    document.getElementById('card' + tipo).classList.add('selected');
+
+    const cfg = CAMPAIGNS[tipo];
+    document.getElementById('infoUrl').textContent = cfg.url;
+    document.getElementById('infoKey').textContent = cfg.key.substring(0, 8) + '••••••••••••••••••••••••';
+
+    setStatus('ok', `Campaña tipo ${tipo} seleccionada. Listo para guardar.`);
+    document.getElementById('btnSave').disabled = false;
+  }
+
+  function setStatus(type, msg) {
+    const bar = document.getElementById('statusBar');
+    bar.className = 'status-bar ' + type;
+    document.getElementById('statusMsg').textContent = msg;
+  }
+</script>
+</body>
+</html>
